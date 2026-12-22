@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SlideThrough · Live activity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#14332d;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header{background:#103d34;color:white}header>div,main{max-width:1140px;margin:auto;padding:0 28px}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{height:68px}header b{font-size:21px;letter-spacing:-.7px}header span{color:#c4e8dd;font-size:13px}a{color:inherit;text-decoration:none}
+h1{font-size:32px;letter-spacing:-1px;margin:0}h2{font-size:17px;margin:0}h3{font-size:24px;letter-spacing:-.5px;margin:3px 0}
+p{margin:4px 0;color:#54736b}small,.muted{color:#54736b;font-size:13px}main{padding-top:27px;padding-bottom:36px}
+button{font:inherit;font-size:14px;font-weight:550;padding:10px 15px;border-radius:10px;border:1px solid #ceddd6;color:#123d31;background:white;cursor:pointer}
+button.primary{background:#13654f;color:white;border-color:#13654f}button:hover{filter:brightness(.94)}
+.cards,.columns{display:grid;gap:16px;margin-top:20px}.cards{grid-template-columns:repeat(3,1fr)}.columns{grid-template-columns:1.7fr 1fr}section,details{border:1px solid #dae5e0;background:white;border-radius:16px;overflow:hidden;min-width:0}
+.pad,details{padding:19px 21px}section .pad+.pad{border-top:1px solid #ebefec}.badge{padding:4px 9px;border-radius:22px;font-size:12px;font-weight:600;background:#e9f0ed;color:#40665c}
+.ok{background:#ddf5e9;color:#106049}.wait{background:#fff0d5;color:#875111}
+#alert{padding:12px 18px;margin-top:16px;border-radius:12px}#alert:empty{display:none}
+#target{overflow-wrap:anywhere}#events,#chats{max-height:415px;overflow:auto}.entry{display:grid;grid-template-columns:78px minmax(100px,1fr) auto;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid #ebefec;overflow-wrap:anywhere}.entry small{display:block}.entry b{font-weight:550}
+.empty{padding:44px 24px;text-align:center;border-top:1px solid #ebefec;color:#527167}.empty b{color:#193e36;display:block;margin-bottom:5px}.line{border-top:1px solid #ebefec;padding:13px 20px;overflow-wrap:anywhere}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}code{font-size:13px;color:#0d5e49}svg{vertical-align:middle;margin-right:8px}
+@media(max-width:750px){.cards,.columns{grid-template-columns:1fr;gap:10px}.pad{padding:14px}main,header>div{padding-left:14px;padding-right:14px}h1{font-size:27px}.entry{grid-template-columns:62px 1fr auto;padding:10px;gap:6px}header span{display:none}}
+</style>
+<header><div><b><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#92f2c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h22l-6-6M28 22H6l6 6"/></svg>SlideThrough</b><span>Private dashboard · This Mac only</span></div></header>
+<main><div class=row><div><h1>Live activity</h1><p id=sync>Checking connections…</p></div><div class=row><button id=mode disabled>Reply settings</button><button class=primary id=pause disabled>Pause</button></div></div>
+<div class=wait id=alert></div>
+<div class=cards><section class=pad><div class=row><h2>Instagram</h2><span id=ig class=badge>Checking</span></div><h3 id=chcount>—</h3><small>Accepted chats with forwarded activity</small></section>
+<section class=pad><div class=row><h2>Photon</h2><span id=ph class=badge>Checking</span></div><h3>iMessage</h3><small>One thread · Registered iPhone only</small></section>
+<section class=pad><div class=row><h2>Reply target</h2><span class=badge id=lock>Auto</span></div><h3 id=target>—</h3><small id=hint>Waiting for a new message</small><button id=unlock hidden>Unlock</button><button id=cancel hidden>Cancel held reply</button></section></div>
+<div class=columns><section><div class="pad row"><h2>Delivery history</h2><small>Last 50 events</small></div><div id=events></div></section>
+<section><div class="pad row"><h2>Conversations</h2><small>Reply aliases</small></div><div id=chats></div></section></div>
+<details open><summary>Reply from Messages</summary><p>Reply to the latest live chat, or type <code>@alias your message</code>. Use <code>/recent</code> for aliases, <code>/who</code> for the current destination and <code>/lock alias</code> or <code>/unlock</code> to pin or release a chat. Long-press a bubble and choose Reply or a Tapback to target that exact Instagram message, even in a busy group. Shared reels and posts open via Instagram links.</p><p>Plain replies send immediately for 30 minutes after the latest live DM, even when the chat changes. Tapbacks (❤️ 👍 👎 😂 ‼️ ❓) go to the original message. Removing one does not undo it on Instagram. For late replies or replies in transit during a switch, follow the confirmation prompt or send <code>/cancel</code>. A confirmation expires in two minutes. Pausing or changing modes cancels held replies. Earlier messages never change the target.</p></details>
+<details><summary>What the statuses mean</summary><p>Accepted means Photon returned a message ID. Submitted means the local Matrix server received a reply. Bridged means the Instagram connector recorded it. Uncertain sends are never automatically repeated. Verify them in the destination app.</p><p>Keep the Mac awake for real-time delivery. Catch-up depends on the messages Instagram returns. No message bodies appear here.</p></details></main>
+<script nonce="__TOKEN__">
+const $=id=>document.getElementById(id),el=(tag,txt,cls='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=cls;return x}
+function badge(id,on){$(id).textContent=on?'Connected':'Offline';$(id).className='badge '+(on?'ok':'wait')}
+function empty(id,title,sub){let d=el('div','','empty');d.append(el('b',title),el('span',sub));$(id).append(d)}
+let busy=false
+async function refresh(action){
+ if(busy)return;busy=true
+ try{
+ const r=await fetch(action?'/control':'/live',{method:action?'POST':'GET',headers:{'X-Session':'__TOKEN__'},body:action||undefined})
+ if(!r.ok)throw Error()
+ const s=await r.json()
+ badge('ig',s.online&&s.instagram);badge('ph',s.online&&s.photon)
+ $('sync').textContent=(s.paused?'Paused':!s.online?'Worker offline':s.replies?'Two-way enabled':'Receive only')+' · '+(s.beat?'Last check '+new Date(s.beat*1000).toLocaleTimeString():'Starting up')
+ $('alert').textContent=[!s.online?'Waiting for a worker heartbeat.':'',s.warning,s.held?'Confirmation needed for '+s.held:''].filter(Boolean).join(' ')
+ $('chcount').textContent=s.chats.length+' chat'+(s.chats.length===1?'':'s')
+ $('lock').textContent=s.locked?'Locked':'Auto'
+ $('target').textContent=s.target==='none'?'No active chat':s.target
+ $('hint').textContent=s.locked?'Pinned until unlocked':'Latest live message'
+ $('unlock').hidden=!s.locked;$('cancel').hidden=!s.held
+ for(const [id,label,op] of [['pause',s.paused?'Resume':'Pause',s.paused?'resume':'pause'],['mode',s.replies?'Switch to receive only':'Enable replies',s.replies?'receive':'both'],['unlock','Unlock','unlock'],['cancel','Cancel held reply','cancel']]){
+ $(id).disabled=false;$(id).textContent=label;$(id).onclick=()=>refresh(op)}
+ $('events').replaceChildren();$('chats').replaceChildren()
+ for(let e of s.events){let d=el('div','','entry'),mid=el('div','');mid.append(el('b',e.name||'SlideThrough'),el('small',e.kind));let dt=new Date(e.stamp*1000);let tm=el('small',dt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));tm.title=dt.toLocaleString();d.append(tm,mid,el('span',e.status,'badge '+(['Accepted','Bridged'].includes(e.status)?'ok':['Uncertain','Blocked'].includes(e.status)?'wait':'')));$('events').append(d)}
+ for(let c of s.chats){let d=el('div','','line row');d.append(el('b',c.name),el('code','@'+c.alias));$('chats').append(d)}
+ if(!s.events.length)empty('events','Ready for a new DM','Delivery status will appear here without message text.')
+ if(!s.chats.length)empty('chats','No new chats yet','Aliases appear with the first eligible message.')
+ }catch{$('alert').textContent='Dashboard disconnected. Reload to reconnect.';badge('ig',false);badge('ph',false)}finally{busy=false}
+}
+refresh();setInterval(()=>refresh(),3000)
+</script></html>

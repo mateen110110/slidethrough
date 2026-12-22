@@ -1,0 +1,27 @@
+# Deny by default. Explicitly allow only reviewed source files.
+*
+!/.gitignore
+!/README.md
+!/SECURITY.md
+!/photon.env.example
+!/matrix-requirements.txt
+!/dashboard.py
+!/live.html
+!/live.py
+!/routing.py
+!/setup_live.py
+!/supervisor.py
+!/instagram_login.py
+!/test_live.py
+!/test_instagram_login.py
+!/photon/
+!/photon/package.json
+!/photon/package-lock.json
+!/photon/tsconfig.json
+!/photon/src/
+!/photon/src/live.ts
+!/photon/src/owner.ts
+!/ports.py
+!/install.sh
+!/LICENSE
+!/THIRD_PARTY.md
