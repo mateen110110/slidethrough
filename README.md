@@ -50,12 +50,11 @@ Setup generates new secrets, registers the local bridge, creates a non-admin Mat
 
 ### 3. Configure your accounts
 
-Use a dedicated [Photon](https://photon.codes/) project with exactly one user, the project owner. Install the compatible external CLI and authenticate locally.
+Use a dedicated [Photon](https://photon.codes/) project with exactly one user, the project owner. Authenticate with the project-local CLI installed in step 1.
 
 ```sh
-npm install --global @photon-ai/cli@2.3.0
-photon login
-photon spectrum users list --help
+photon/node_modules/.bin/photon login
+photon/node_modules/.bin/photon spectrum users list --help
 ```
 
 Edit `.relay/photon.env` privately. Enter the project ID, assigned iMessage line and your own phone number. Both phones require +1 and ten digits. The adapter checks these against the authenticated CLI before forwarding.
@@ -79,3 +78,20 @@ Open [the local dashboard](http://127.0.0.1:8766/). Verify receive-only forwardi
 The local integration check does not test live Instagram or Photon delivery. Bridge schemas and login flows can change. This project is independent of Instagram, Apple and Photon.
 
 [MIT license](LICENSE) · [Third-party inventory](THIRD_PARTY.md) · [Privacy and safe operation](SECURITY.md)
+
+## Optional Mac app
+
+After setup and login, stop any foreground supervisor with Control-C. To build a local app and enable automatic startup at login, run this once from the project folder.
+
+```sh
+.relay/venv/bin/python relay_control.py install
+```
+
+Open **SlideThrough.app** and choose **Start / Restart**. Allow up to 90 seconds for Instagram and Photon to reconnect. **Dashboard** opens the local controls. Keep the app in the project folder and drag it to the Dock for quick access. Closing the app leaves the service running. Restarting preserves the forwarding mode and may interrupt in-flight sends.
+
+To stop the background service and remove login startup, run the following commands. Your local account data stays in place.
+
+```sh
+launchctl bootout "gui/$(id -u)/local.slidethrough.worker"
+mv "$HOME/Library/LaunchAgents/local.slidethrough.worker.plist" .relay/
+```

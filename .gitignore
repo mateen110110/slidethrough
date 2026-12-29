@@ -25,3 +25,6 @@
 !/install.sh
 !/LICENSE
 !/THIRD_PARTY.md
+!/relay_control.py
+!/SlideThrough.applescript
+!/test_control.py
