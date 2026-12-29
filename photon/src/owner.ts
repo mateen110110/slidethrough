@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { Spectrum } from "@spectrum-ts/core";
 import { imessage, fileCursorStore } from "@spectrum-ts/imessage";
 import { execFileSync } from "node:child_process";
@@ -13,7 +14,7 @@ const phone = /^\+1[0-9]{10}$/;
 if (!/^[a-z0-9_-]{1,100}$/i.test(projectId) || !phone.test(line) ||
     !phone.test(recipient) || line===recipient) throw Error("Check SlideThrough configuration");
 function lookup(...args:string[]) {
-  const bytes = execFileSync("photon", [...args,"--project",projectId,"--json"],
+  const bytes = execFileSync(fileURLToPath(new URL("../node_modules/.bin/photon", import.meta.url)), [...args,"--project",projectId,"--json"],
     {env:{...process.env,DO_NOT_TRACK:"1"},stdio:["ignore","pipe","ignore"],timeout:20000});
   return JSON.parse(bytes.toString());
 }
